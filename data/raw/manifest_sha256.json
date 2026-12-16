@@ -1,0 +1,18 @@
+{
+  "sources": {
+    "bioregistry.json": "https://raw.githubusercontent.com/biopragmatics/bioregistry/main/src/bioregistry/data/bioregistry.json",
+    "hgnc_complete_set.txt": "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt",
+    "mondo.sssom.tsv": "https://purl.obolibrary.org/obo/mondo/mappings/mondo.sssom.tsv",
+    "src1src2.txt.gz": "https://ftp.ebi.ac.uk/pub/databases/chembl/UniChem/data/wholeSourceMapping/src_id1/src1src2.txt.gz",
+    "src1src7.txt.gz": "https://ftp.ebi.ac.uk/pub/databases/chembl/UniChem/data/wholeSourceMapping/src_id1/src1src7.txt.gz",
+    "src1src14.txt.gz": "https://ftp.ebi.ac.uk/pub/databases/chembl/UniChem/data/wholeSourceMapping/src_id1/src1src14.txt.gz"
+  },
+  "sha256": {
+    "bioregistry.json": "6fb8caf36cf4579b372a264015dcf80cc878f509bba3fd4433002d7e24d0277a",
+    "hgnc_complete_set.txt": "40c6b8be5076a51627fad2ce94a7d3b454d02eeae29a235548b1d73834bca4ea",
+    "mondo.sssom.tsv": "3e44d8d186d83ab44e3b2a5a62d57e46495e2bdf1dbec03302f9c82b70f3b30f",
+    "src1src2.txt.gz": "5b530a0dacfa3fb97bcb98ce02c446549e268a7bbc4afd44e8ab06adcc6fa6c8",
+    "src1src7.txt.gz": "491e9c4b14ed86c87191c21deec35fd42134e5d6ad21c5e3e7ac8f529dd7b754",
+    "src1src14.txt.gz": "cd33bff45eedae7c62a51daad34bd80a288c3018449127aaa4b29bceed95b243"
+  }
+}

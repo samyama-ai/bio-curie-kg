@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this knowledge graph, please cite it as below. DATASET_CARD.md has full schema and provenance details."
+title: "Biomedical W3C CURIE Namespace & SSSOM/HIL Concordance Knowledge Graph (bio-curie-kg)"
+type: dataset
+version: "1.0.0"
+authors:
+  - name: "Samyama"
+    website: "https://samyama.ai"
+repository-code: "https://github.com/samyama-ai/bio-curie-kg"
+keywords:
+  - knowledge-graph
+  - samyama
+  - property-graph
+  - w3c-curie
+  - sssom
+  - bioregistry
+  - entity-alignment
+  - human-in-the-loop
+license: CC-BY-4.0
+date-released: "2026-12-16"

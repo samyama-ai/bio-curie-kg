@@ -1,0 +1,47 @@
+// @query 1. TRUST-03 Open-Licence & Multi-Layer W3C CURIE Inventory | Verify 100% CC0-1.0 / CC-BY-4.0 / US Public Domain provenance across all labels
+MATCH (n)
+RETURN labels(n) AS entity_label, n.license AS license, n.source AS source, count(n) AS nodes
+ORDER BY nodes DESC;
+
+// @query 2. Bioregistry W3C CURIE Namespace OEH Hierarchy Roll-Up | Roll up all 3,017 biological W3C CURIE prefix definitions across upper NamespaceDomain pillars
+MATCH (root:NamespaceDomain {domain_id: "W3C-CURIE-BIO"})<-[:IS_A]-(pillar:NamespaceDomain)<-[:IS_A*0..2]-(leaf:NamespaceDomain)<-[:IN_DOMAIN]-(ns:CurieNamespace)
+RETURN pillar.domain_id AS domain_pillar, pillar.name AS pillar_name, count(DISTINCT leaf) AS sub_domains, count(DISTINCT ns) AS w3c_curie_namespaces
+ORDER BY w3c_curie_namespaces DESC;
+
+// @query 3. Core Federation W3C CURIE Authorities & Regex/URI Specifications | Inspect the primary W3C CURIE namespaces actively bridged in Samyama's 1.44B-edge federation
+MATCH (ns:CurieNamespace {is_federation_authority: true})-[:IN_DOMAIN]->(d:NamespaceDomain)
+RETURN ns.prefix AS curie_prefix, ns.name AS authority_name, d.name AS domain_category, ns.pattern AS id_regex, ns.uri_format AS w3c_uri_template
+ORDER BY curie_prefix
+LIMIT 25;
+
+// @query 4. Bioregistry Inter-Namespace Dependency Hub Analysis | Rank root W3C CURIE vocabularies most depended on by downstream ontologies & databases
+MATCH (child:CurieNamespace)-[:DEPENDS_ON]->(parent:CurieNamespace)
+RETURN parent.prefix AS foundational_prefix, parent.name AS vocabulary_name, count(DISTINCT child) AS dependent_curie_namespaces
+ORDER BY dependent_curie_namespaces DESC
+LIMIT 15;
+
+// @query 5. Multi-Authority Clinical Drug W3C CURIE Crosswalks (UniChem CC0) | Trace drugs bridged simultaneously across ChEMBL, DrugBank, ChEBI, and FDA UNII namespaces
+MATCH (dr:Drug)-[:HAS_CURIE_IN]->(ns:CurieNamespace)
+RETURN dr._sgaf_id AS canonical_sgaf_curie, dr.chembl_id AS chembl, dr.drugbank_id AS drugbank, dr.chebi_id AS chebi, dr.unii AS fda_unii, count(DISTINCT ns) AS linked_namespaces
+ORDER BY dr.drugbank_id
+LIMIT 15;
+
+// @query 6. Multi-Authority Clinical Disease W3C CURIE Crosswalks (MONDO SSSOM) | Trace diseases aligned across >= 6 clinical nosologies (MONDO, DOID, MeSH, NCIt, Orphanet, OMIM, ICD10, SNOMED)
+MATCH (dis:Disease)-[:HAS_CURIE_IN]->(ns:CurieNamespace)
+WITH dis, count(DISTINCT ns) AS authority_count, collect(DISTINCT ns.prefix) AS namespaces
+WHERE authority_count >= 6
+RETURN dis.mondo_id AS mondo_curie, dis.name AS disease_label, dis.mesh_id AS mesh_curie, dis.doid AS doid_curie, authority_count, namespaces
+ORDER BY authority_count DESC, dis.mondo_id
+LIMIT 15;
+
+// @query 7. Sort-Gated Central Dogma Bridges (Human Gene ENCODES Protein) | Verify HGNC Gene W3C CURIEs connect across Ensembl & NCBI Entrez while keeping UniProt Proteins distinct via ENCODES
+MATCH (g:Gene)-[:ENCODES]->(p:Protein)
+WHERE g.symbol IN ["TP53", "BRCA1", "EGFR", "COL1A1", "FBXO32", "CYP3A4", "ABCB1", "KRAS", "BRAF", "ERBB2"]
+RETURN g.symbol AS hgnc_symbol, g.hgnc_id AS hgnc_curie, g.ensembl_id AS ensembl_curie, g.ncbi_gene_id AS ncbigene_curie, p.uniprot_id AS encoded_uniprot_protein, g._sgaf_id AS sgaf_hub
+ORDER BY g.symbol;
+
+// @query 8. Automated SSSOM vs. Human-in-the-Loop (HIL) Curation & Conflict Quarantine Audit | Inspect SGAF sort-gating rules and real historical HGNC multi-gene symbol collisions routed to HIL review
+MATCH (r:CurationRule)-[:GOVERNS_NAMESPACE]->(ns:CurieNamespace)
+OPTIONAL MATCH (r)-[:QUARANTINES_CONFLICT_ON]->(g:Gene)
+RETURN r.rule_id AS rule_id, r.curation_mode AS mode, r.rule_type AS category, r.summary AS governance_rule, collect(DISTINCT ns.prefix) AS governed_prefixes, count(DISTINCT g) AS quarantined_genes
+ORDER BY r.curation_mode, r.rule_id;

@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/raw/*
+!data/raw/manifest_sha256.json
+data/full_bundle/
