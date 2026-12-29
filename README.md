@@ -43,6 +43,10 @@ flowchart LR
 ## Quick Start
 
 ```bash
+# Build data/snapshots/bio-curie-kg.sgsnap only. The first run downloads Bioregistry, HGNC,
+# MONDO SSSOM and three UniChem mapping files (about 38 MB) into data/raw/:
+python3 -m etl.build_bio_curie_kg
+
 # Build data/snapshots/bio-curie-kg.sgsnap, verify TRUST-03 & KG-04 provenance,
 # load into SamyamaClient.embedded(), and execute all 8 showcase OpenCypher queries:
 python3 scripts/validate_kg.py
@@ -50,3 +54,42 @@ python3 scripts/validate_kg.py
 # Optional: compile the full 6.06M-CURIE federation concordance bundle & 285k-edge bridge snapshot:
 python3 etl/compile_full_rosetta_bundle.py --out-dir data/full_bundle
 ```
+
+The sources are fetched live, so a rebuild can differ slightly from the committed snapshot: a rebuild on 2026-12-29 gave 3,838 nodes / 6,063 edges, with 3,018 `CurieNamespace` nodes instead of 3,017 from the newer Bioregistry file.
+
+---
+
+## Example queries
+
+Adapted from catalog queries 7 and 8 in [`queries/bio-curie-kg.sgqueries`](queries/bio-curie-kg.sgqueries) (fewer genes and columns). The results were produced by loading the committed `data/snapshots/bio-curie-kg.sgsnap` (sha256 `904bf631ce04636ecdd2bc234926f4748c30d5fe62375e049f84f032c1d68d8d`) into Samyama Graph 1.20.0 (embedded).
+
+```cypher
+MATCH (g:Gene)-[:ENCODES]->(p:Protein)
+WHERE g.symbol IN ["TP53", "BRCA1", "EGFR"]
+RETURN g.symbol AS hgnc_symbol, g.hgnc_id AS hgnc_curie, g.ensembl_id AS ensembl_curie, p.uniprot_id AS encoded_uniprot_protein
+ORDER BY g.symbol
+```
+
+| hgnc_symbol | hgnc_curie | ensembl_curie | encoded_uniprot_protein |
+|---|---|---|---|
+| BRCA1 | HGNC:1100 | ensembl:ENSG00000012048 | P38398 |
+| EGFR | HGNC:3236 | ensembl:ENSG00000146648 | P00533 |
+| TP53 | HGNC:11998 | ensembl:ENSG00000141510 | P04637 |
+
+```cypher
+MATCH (r:CurationRule)-[:GOVERNS_NAMESPACE]->(ns:CurieNamespace)
+OPTIONAL MATCH (r)-[:QUARANTINES_CONFLICT_ON]->(g:Gene)
+RETURN r.rule_id AS rule_id, r.curation_mode AS mode, count(DISTINCT ns) AS governed_prefixes, count(DISTINCT g) AS quarantined_genes
+ORDER BY mode, rule_id
+```
+
+| rule_id | mode | governed_prefixes | quarantined_genes |
+|---|---|---|---|
+| RULE-HIL-02 | hil-curated | 2 | 0 |
+| RULE-HIL-03 | hil-curated | 3 | 0 |
+| RULE-HIL-04 | hil-curated | 1 | 0 |
+| RULE-HIL-05 | hil-curated | 3 | 0 |
+| RULE-HIL-01 | hil-quarantined | 1 | 23 |
+| RULE-SSSOM-01 | sssom-automated | 5 | 0 |
+| RULE-SSSOM-02 | sssom-automated | 7 | 0 |
+| RULE-SSSOM-03 | sssom-automated | 3 | 0 |
